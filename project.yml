@@ -1,0 +1,26 @@
+# Project configuration.
+#
+# Read by flow/config/yaml2mk.awk, which supports a small YAML subset:
+# at most two levels, scalar values or inline lists [a, b], '#' comments.
+# Each key becomes a Make variable: sim.tool -> SIM_TOOL.
+# Override any of them on the command line: make sim SIM_TOOL=verilator
+# Regenerate interactively with: make init
+
+project:
+  name: example
+  top: counter           # top-level design module (synthesis)
+  language: sv           # sv | v
+
+sim:
+  tool: iverilog         # iverilog | verilator
+  test: counter          # default TEST: tests/<test>.f, testbench tb_<test>
+  waves: fst             # vcd | fst | none
+
+synth:
+  tool: yosys            # yosys | quartus | vivado
+
+fpga:
+  family: Cyclone IV E
+  device: EP4CE115F29C7
+  sdc: constraints/top.sdc
+  pins: constraints/top_pins.tcl

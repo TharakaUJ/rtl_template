@@ -1,0 +1,50 @@
+# All flow outputs
+build/
+
+# Waveforms
+*.vcd
+*.fst
+*.ghw
+
+# Simulators
+*.vvp
+obj_dir/
+
+# Quartus
+db/
+incremental_db/
+output_files/
+*.qws
+*.smsg
+greybox_tmp/
+
+# Vivado
+.Xil/
+*.jou
+*.str
+*.cache/
+*.runs/
+*.sim/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.xpr
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors and OS
+.vscode/*.log
+*.swp
+.DS_Store
+
+# Personal / session notes and Claude Code files
+notes/
+CLAUDE.md
+.claude/

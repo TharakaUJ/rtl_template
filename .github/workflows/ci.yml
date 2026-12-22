@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends iverilog verilator yosys zlib1g-dev
+
+      - run: make doctor
+      - run: make lint
+      - run: make sim_all SIM_TOOL=iverilog
+      - run: make sim_all SIM_TOOL=verilator
+      - run: make synth SYNTH_TOOL=yosys
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs
+          path: |
+            build/**/*.log
+            build/**/regress.txt
