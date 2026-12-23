@@ -1,99 +1,77 @@
-# RTL Development Platform / template
+# Roadmap
 
-## Overview
-This is an open-source RTL development environment designed to simplify hardware project management, compilation, simulation, synthesis, debugging and analysis.
+`rtl_template` is a reusable RTL project template today. The long-term idea is a unified,
+reproducible and visual development environment for RTL design, built up in small steps on
+top of it.
 
-It starts as a reusable RTL project template and aims to evolve into a standalone project manager with GUI and IDE integration.
+## Done
 
-## Core Features
+- Project structure, `project.yml` settings, `make init/help/config/doctor/clean`
+- Simulation with Icarus Verilog and Verilator, regression (`make sim_all`), waveforms
+- Lint with Verilator, and optionally Verible
+- Synthesis with Yosys, Quartus and Vivado, rerunning only what changed
+- GitHub Actions CI (started by hand for now)
+- Docker image with the open-source tools (`DOCKER=1`)
 
-### 1. Project Templates
-- Standard, reusable RTL project structure.
-- Makefile-based build workflows.
-- Central project configuration.
-- Support for Verilog, SystemVerilog and eventually VHDL.
-- Templates for FPGA, ASIC and simulation-only projects.
+## Future ideas
 
-### 2. Toolchain Management
-- Support multiple simulators and synthesis tools.
-- Docker images with preconfigured toolchains.
-- Selectable tool combinations and versions.
-- Native tool installation support.
-- Automated tool detection and configuration.
+**Nothing below is planned or scheduled.** It is a list of things that would be good to
+have. To work on one, open an issue first; see [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-### 3. Build System
-- Unified interface for compilation, simulation and synthesis.
-- Automatic source discovery.
-- Git integration and source-change detection.
-- RTL dependency tracking.
-- Incremental builds and content-based caching.
-- Build history, logs and error reporting.
+### Good first contributions
+- `make new`: create a module, its testbench and its test list
+- `make format` with Verible
+- Run tests in parallel in `make sim_all`
+- Example pin files for popular FPGA boards
+- Testing and fixes for macOS and WSL
 
-### 4. RTL Visualization
-Automatically generate interactive visualizations from RTL:
-- Module hierarchy and connectivity diagrams.
-- FSM state-transition diagrams.
-- Datapath visualization.
-- Memory architecture and address maps.
-- AXI and bus architecture diagrams.
-- Clock-domain and reset visualization.
-- Synthesized netlist visualization.
+### Project templates
+- VHDL support
+- Separate templates for FPGA, ASIC and simulation-only projects
+- More example designs, such as a UART or an AXI-Lite register block
 
-### 5. Simulation and Debugging
-- Testbench management and regression testing.
-- Waveform viewer integration.
-- Signal inspection.
-- AXI transaction visualization.
-- Pipeline and FSM activity visualization.
-- Python reference-model comparison.
+### Toolchains
+- Selectable tool versions, and Docker images for each
+- Help with installing tools natively
+- Open-source FPGA builds with nextpnr (iCE40, ECP5)
+- ASIC flow with OpenROAD and an open PDK such as SKY130
+- More simulators, such as Questa, VCS and Xcelium
 
-### 6. Synthesis Analysis
-- Resource utilization reports.
-- Timing and critical-path analysis.
-- Resource breakdown by module.
-- Compare synthesis results across builds and Git commits.
-- Track hardware metrics over time.
+### Build system
+- Automatic source discovery and RTL dependency tracking
+- Incremental simulation builds and content-based caching
+- Git-aware builds: rerun only the tests affected by a change
+- Build history and clearer error summaries
 
-### 7. Documentation
-- Automatically generate architecture diagrams.
-- Module and interface documentation.
-- Memory maps and register documentation.
-- Build and synthesis reports.
+### Simulation and verification
+- Python testbenches with cocotb, and comparison with Python reference models
+- Code and functional coverage reports
+- Formal verification with SymbiYosys
+- Random seeds and per-test options in regressions
+- Views of AXI transactions, pipelines and state machines
 
-### 8. GUI and IDE Integration
-Eventually provide:
-- Project explorer.
-- Toolchain and build configuration.
-- Build and simulation controls.
-- Interactive RTL architecture explorer.
-- Synthesis dashboard.
-- VS Code extension or standalone desktop application.
+### Visualization
+- Module hierarchy and connectivity diagrams
+- State-machine and datapath diagrams
+- Memory maps, AXI and bus diagrams
+- Clock-domain and reset diagrams, and clock-domain-crossing checks
+- Synthesized netlist viewer
 
-## Architecture
+### Synthesis analysis
+- Resource use by module, and critical paths
+- Compare results between builds and Git commits
+- Track size and timing over time, and warn when they get worse
 
-Keep the core project manager independent of the user interface.
+### Documentation
+- Generate module, interface and register documentation from the RTL
+- Generate architecture diagrams and build reports
 
-- Make: Build execution and workflow orchestration.
-- Docker: Reproducible toolchain environments.
-- Git: Version control and change tracking.
-- GUI/VS Code: User interfaces.
+### GUI and editor integration
+- VS Code extension or desktop application
+- Project explorer, tool settings, build and simulation controls
+- Interactive architecture explorer and synthesis dashboard
 
-## Long-Term Vision
+## Design principles
 
-Create a unified, reproducible and visual development environment for RTL and digital hardware engineering, rather than just another repository template.
-
-Start with a reusable project template, then develop the build manager, dependency engine, RTL visualizers and GUI incrementally.
-
-## Template build-up (current work)
-
-| Phase | Content | Status |
-|---|---|---|
-| 0 | Skeleton, `project.yml` + awk parser, `make init/help/config/doctor/clean` | done |
-| 1 | Example RTL, self-checking testbenches, Icarus/Verilator simulation, `sim_all` regression, waves, `init` starter files | done |
-| 2 | Lint (Verilator, optional Verible) | done |
-| 3 | Synthesis: Yosys, Quartus, Vivado behind `make synth/fpga/program/gui/reports` | done |
-| 4 | GitHub Actions CI | done |
-| 5 | Docker toolchain image for ghcr.io, `make <target> DOCKER=1` | done |
-
-Afterwards: `make new` generator, auto-discovery, incremental builds, visualization,
-cocotb/Python model comparison, VHDL, synthesis history, GUI / VS Code extension.
+The core stays independent of any user interface: Make runs the builds, Docker provides
+reproducible tools, Git tracks changes, and a GUI or editor extension would sit on top.

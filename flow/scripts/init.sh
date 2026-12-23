@@ -61,6 +61,8 @@ while :; do
     ident "$top" && break
     echo "  Not a valid module name."
 done
+# A new top module gets its own test by default
+[ "$top" = "${PROJECT_TOP:-}" ] || SIM_TEST=$top
 ask language  "HDL"                 "${PROJECT_LANGUAGE:-sv}" sv v
 ask sim_tool  "Simulator"           "${SIM_TOOL:-iverilog}"   iverilog verilator
 ask sim_test  "Default test"        "${SIM_TEST:-$top}"
