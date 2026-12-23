@@ -21,8 +21,9 @@ make lint                        # Verilator -Wall on rtl/design.f (+ Verible if
 ```
 
 The example design (`rtl/counter.sv`, `rtl/sync_fifo.sv`) is there to show the
-conventions; delete it when you start your own. `make init` offers starter files
-for your top module and first test.
+conventions and to check that the flow works. `make init` offers starter files for
+your top module and first test; once you have those, delete the `counter` and
+`sync_fifo` files in `rtl/`, `tb/` and `tests/`, and their lines in `rtl/design.f`.
 
 ## Tests
 
@@ -69,6 +70,26 @@ If `vivado` is not on your PATH, pass `VIVADO=/path/to/vivado`.
 make synth                                   # yosys, from project.yml
 make fpga SYNTH_TOOL=quartus                 # full Quartus build
 ```
+
+## Docker
+
+Add `DOCKER=1` to run a target in an image that has Icarus, Verilator and Yosys,
+so you don't need to install them:
+
+```sh
+make sim_all DOCKER=1
+make waves DOCKER=1      # opens the container's waveform in your local viewer
+make docker_image        # build the image locally instead of pulling it
+```
+
+Output goes to `build/docker/`. Quartus and Vivado are not in the image; run them
+natively. The image is `ghcr.io/tharakauj/rtl-tools`; set `DOCKER_IMAGE` to use another.
+
+## GitHub workflows
+
+Both run only by hand (Actions tab, "Run workflow"): **CI** lints, simulates and
+synthesizes the design; **Docker image** builds, tests and pushes the image to ghcr.io.
+To run CI on pushes and pull requests, uncomment the triggers in `.github/workflows/ci.yml`.
 
 ## Configuration
 

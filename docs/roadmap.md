@@ -82,7 +82,7 @@ Keep the core project manager independent of the user interface.
 
 Create a unified, reproducible and visual development environment for RTL and digital hardware engineering, rather than just another repository template.
 
-Start with a reusable project template, then develop the build manager, dependency engine, RTL visualizers and GUI incrementally.- Make: Build execution and workflow orchestration.
+Start with a reusable project template, then develop the build manager, dependency engine, RTL visualizers and GUI incrementally.
 
 ## Template build-up (current work)
 
@@ -93,7 +93,7 @@ Start with a reusable project template, then develop the build manager, dependen
 | 2 | Lint (Verilator, optional Verible) | done |
 | 3 | Synthesis: Yosys, Quartus, Vivado behind `make synth/fpga/program/gui/reports` | done |
 | 4 | GitHub Actions CI | done |
-| 5 | Docker toolchain image, `DOCKER=1 make <target>` | |
+| 5 | Docker toolchain image for ghcr.io, `make <target> DOCKER=1` | done |
 
 Afterwards: `make new` generator, auto-discovery, incremental builds, visualization,
 cocotb/Python model comparison, VHDL, synthesis history, GUI / VS Code extension.
