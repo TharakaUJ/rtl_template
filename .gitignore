@@ -40,7 +40,7 @@ __pycache__/
 *.pyc
 
 # Editors and OS
-.vscode/*.log
+.vscode/
 *.swp
 .DS_Store
 

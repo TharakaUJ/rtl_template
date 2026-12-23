@@ -1,9 +1,11 @@
 name: CI
 
+# Manual only for now (Actions tab, "Run workflow"). Uncomment to run automatically.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+  # pull_request:
 
 jobs:
   check:
