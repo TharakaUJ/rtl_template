@@ -13,7 +13,7 @@ project:
 
 sim:
   tool: iverilog         # iverilog | verilator
-  test: counter          # default TEST: tests/<test>.f, testbench tb_<test>
+  test: counter          # default TEST: filelists/<test>.f, testbench tb_<test>
   waves: fst             # vcd | fst | none
 
 synth:

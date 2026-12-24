@@ -1,16 +1,17 @@
 # Simulation: Icarus Verilog or Verilator.
 #
-# A test <name> is tests/<name>.f (paths from the project root) with top module
+# A test <name> is filelists/<name>.f (paths from the project root) with top module
 # tb_<name>. It passes if the simulator exits with 0 and prints "TEST PASSED".
+# design.f is not a test: it lists the whole design, for lint and synthesis.
 
 TEST    ?= $(SIM_TEST)
-TESTS   := $(basename $(notdir $(wildcard $(ROOT)/tests/*.f)))
+TESTS   := $(filter-out design,$(basename $(notdir $(wildcard $(ROOT)/filelists/*.f))))
 
 SIM_DIR := $(BUILD_DIR)/sim/$(SIM_TOOL)/$(TEST)
 SIM_LOG := $(SIM_DIR)/sim.log
 WAVES   := $(SIM_DIR)/waves.$(SIM_WAVES)
 TB_TOP  := tb_$(TEST)
-FLIST   := tests/$(TEST).f
+FLIST   := filelists/$(TEST).f
 
 ifneq ($(SIM_WAVES),none)
   PLUSARGS := +dumpfile=$(WAVES)
@@ -43,7 +44,7 @@ run: sim ## Compile and run TEST, check for "TEST PASSED"
 	cd $(ROOT) && $(EXEC) 2>&1 | tee $(SIM_LOG)
 	@grep -q 'TEST PASSED' $(SIM_LOG) || { echo "FAIL: $(TEST) did not print TEST PASSED"; exit 1; }
 
-sim_all: ## Run every test in tests/, summary in build/sim/<tool>/regress.txt
+sim_all: ## Run every test in filelists/ (all but design.f), summary in build/sim/<tool>/regress.txt
 	@mkdir -p $(BUILD_DIR)/sim/$(SIM_TOOL); \
 	report=$(BUILD_DIR)/sim/$(SIM_TOOL)/regress.txt; : > $$report; fail=0; \
 	for t in $(TESTS); do \
