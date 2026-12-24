@@ -62,7 +62,7 @@ make init
 ```
 
 You now have `rtl/blinky.sv` (your design), `tb/tb_blinky.sv` (its testbench) and
-`tests/blinky.f` (the list of files the test needs).
+`filelists/blinky.f` (the list of files the test needs).
 
 **Step 3. Write the design** in `rtl/blinky.sv`:
 
@@ -115,9 +115,9 @@ Once your own module works, remove what you don't need:
 
 | Delete | Why |
 |---|---|
-| `rtl/counter.sv`, `rtl/sync_fifo.sv` | example design; **also remove their lines from `rtl/design.f`** |
+| `rtl/counter.sv`, `rtl/sync_fifo.sv` | example design; **also remove their lines from `filelists/design.f`** |
 | `tb/tb_counter.sv`, `tb/tb_sync_fifo.sv` | example testbenches |
-| `tests/counter.f`, `tests/sync_fifo.f` | example tests |
+| `filelists/counter.f`, `filelists/sync_fifo.f` | example tests |
 | `CONTRIBUTING.md`, `docs/roadmap.md` | about this template, not your project |
 | `.github/workflows/docker.yml` | builds the template's Docker image; `DOCKER=1` works without it |
 | `model/`, `reports/` | optional; delete them if you don't use them |
@@ -126,19 +126,19 @@ Once your own module works, remove what you don't need:
 Also **replace** this `README.md` with your own. The template is MIT licensed, so keep its
 `LICENSE` text with the `flow/` folder if you pick a different license for your design.
 
-**Keep** `Makefile`, `project.yml`, `flow/`, `rtl/design.f` and `.gitignore`: the commands
+**Keep** `Makefile`, `project.yml`, `flow/`, `filelists/design.f` and `.gitignore`: the commands
 need them. `build/` is generated, and `make clean` removes it.
 
 ## How to...
 
-**Add a module.** Create `rtl/my_module.sv` and add `rtl/my_module.sv` to `rtl/design.f`,
+**Add a module.** Create `rtl/my_module.sv` and add `rtl/my_module.sv` to `filelists/design.f`,
 below any packages it uses. Lint and synthesis read that list.
 
 **Add a test.** For a test called `my_test`:
 
 1. Write `tb/tb_my_test.sv` with a module called `tb_my_test`. Copy `tb/tb_counter.sv` or
    your starter testbench as a base.
-2. Create `tests/my_test.f` listing every file it needs, one per line:
+2. Create `filelists/my_test.f` listing every file it needs, one per line:
    ```
    rtl/my_module.sv
    tb/tb_my_test.sv
@@ -191,9 +191,9 @@ plain values, `[a, b]` lists and `#` comments.
 | Path | What goes in it |
 |---|---|
 | `project.yml` | project settings |
-| `rtl/` | your design, and `design.f`, the list of its files |
+| `rtl/` | your design |
 | `tb/` | testbenches, `tb_<name>.sv` |
-| `tests/` | one file list per test, `<name>.f` |
+| `filelists/` | `design.f` lists the whole design; every other `<name>.f` is a test |
 | `constraints/` | FPGA clock and pin settings |
 | `model/` | optional: reference models, test-data scripts |
 | `reports/` | optional: results you want to keep in git |
@@ -201,7 +201,7 @@ plain values, `[a, b]` lists and `#` comments.
 | `flow/` | the scripts behind the commands; you don't need to touch it |
 | `build/` | everything generated: logs, waveforms, bitstreams (not in git) |
 
-Day to day you only need `rtl/`, `tb/` and `tests/`.
+Day to day you only need `rtl/`, `tb/` and `filelists/`.
 
 ## FPGA builds
 
@@ -246,11 +246,11 @@ They run only when you start them, from the **Actions** tab with **Run workflow*
 | Message | What to do |
 |---|---|
 | `A selected tool is missing` | install it, choose another in `project.yml`, or use `DOCKER=1` |
-| `No tests/<name>.f` | check the test name; the message lists the tests that exist |
+| `No filelists/<name>.f` | check the test name; the message lists the tests that exist |
 | `did not print TEST PASSED` | the testbench ended without `$display("TEST PASSED")` |
 | `No ... waves.fst. Run 'make run ...'` | run the test before `make waves` |
-| Unknown module when simulating | add its file to `tests/<name>.f` |
-| Unknown module in lint or synthesis | add its file to `rtl/design.f` |
+| Unknown module when simulating | add its file to `filelists/<name>.f` |
+| Unknown module in lint or synthesis | add its file to `filelists/design.f` |
 | `zlib.h` not found with Verilator | install `zlib1g-dev`, or set `waves: vcd` in `project.yml` |
 | Cannot connect to the Docker daemon | start Docker: `sudo systemctl start docker` |
 

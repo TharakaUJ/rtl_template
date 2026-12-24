@@ -38,8 +38,10 @@ ask() {
     done
 }
 
+# Valid module name? 'design' is a SystemVerilog keyword, and filelists/design.f is not a test
 ident() {
     case $1 in
+        design) return 1 ;;
         [A-Za-z_]*) ;;
         *) return 1 ;;
     esac
@@ -54,7 +56,7 @@ echo
 while :; do
     ask name "Project name" "${PROJECT_NAME:-my_project}"
     ident "$name" && break
-    echo "  Use letters, digits and '_', starting with a letter."
+    echo "  Use letters, digits and '_', starting with a letter ('design' is reserved)."
 done
 while :; do
     ask top "Top-level module" "${PROJECT_TOP:-$name}"
@@ -65,7 +67,11 @@ done
 [ "$top" = "${PROJECT_TOP:-}" ] || SIM_TEST=$top
 ask language  "HDL"                 "${PROJECT_LANGUAGE:-sv}" sv v
 ask sim_tool  "Simulator"           "${SIM_TOOL:-iverilog}"   iverilog verilator
-ask sim_test  "Default test"        "${SIM_TEST:-$top}"
+while :; do
+    ask sim_test "Default test" "${SIM_TEST:-$top}"
+    ident "$sim_test" && break
+    echo "  Not a valid test name."
+done
 ask waves     "Waveform format"     "${SIM_WAVES:-fst}"       fst vcd none
 ask synth     "Synthesis tool"      "${SYNTH_TOOL:-yosys}"    yosys quartus vivado
 
@@ -119,7 +125,7 @@ kv() {
     echo
     echo "sim:"
     kv tool     "$sim_tool" "iverilog | verilator"
-    kv test     "$sim_test" "default TEST: tests/<test>.f, testbench tb_<test>"
+    kv test     "$sim_test" "default TEST: filelists/<test>.f, testbench tb_<test>"
     kv waves    "$waves"    "vcd | fst | none"
     echo
     echo "synth:"
@@ -156,19 +162,19 @@ fi
 root=$(dirname "$out")
 rtl=rtl/$top.sv
 tb=tb/tb_$sim_test.sv
-fl=tests/$sim_test.f
+fl=filelists/$sim_test.f
 if [ ! -e "$root/$rtl" ] && [ ! -e "$root/$tb" ] && [ ! -e "$root/$fl" ]; then
     printf 'Create starter files %s, %s, %s? [Y/n]: ' "$rtl" "$tb" "$fl"
     IFS= read -r yn || yn=""
     case $yn in
         n|N|no) ;;
         *)
-            mkdir -p "$root/rtl" "$root/tb" "$root/tests"
+            mkdir -p "$root/rtl" "$root/tb" "$root/filelists"
             sed "s/__TOP__/$top/g" "$(dirname "$0")/../templates/module.sv" > "$root/$rtl"
             sed "s/__TOP__/$top/g; s/__TEST__/$sim_test/g" "$(dirname "$0")/../templates/tb.sv" > "$root/$tb"
             printf '%s\n%s\n' "$rtl" "$tb" > "$root/$fl"
-            grep -qx "$rtl" "$root/rtl/design.f" 2>/dev/null || echo "$rtl" >> "$root/rtl/design.f"
-            echo "Created $rtl, $tb, $fl and added $rtl to rtl/design.f. Try: make run"
+            grep -qx "$rtl" "$root/filelists/design.f" 2>/dev/null || echo "$rtl" >> "$root/filelists/design.f"
+            echo "Created $rtl, $tb, $fl and added $rtl to filelists/design.f. Try: make run"
             ;;
     esac
 fi
