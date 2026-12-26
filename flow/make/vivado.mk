@@ -20,7 +20,7 @@ V_CONFIG          := $(V_PART)|$(V_TOP)|$(V_XDC)|$(V_PINS)
 ##@ Synthesis (Vivado)
 
 synth: $(VIVADO_DIR)/synth.dcp ## Synthesize (build/vivado/synth.dcp)
-fpga: $(V_BIT) ## Place, route, bitstream and timing report
+fpga: $(V_BIT) ## Place, route, timing report and bitstream (fails if timing is not met)
 
 program: ## Program the board with the existing bitstream
 	$(call v_run,program)
@@ -40,7 +40,7 @@ $(VIVADO_DIR)/config: FORCE
 	@echo '$(V_CONFIG)' | cmp -s - $@ || echo '$(V_CONFIG)' > $@
 FORCE:
 
-$(VIVADO_DIR)/synth.dcp: $(VIVADO_DIR)/config $(V_MANIFEST) $(addprefix $(ROOT)/,$(RTL_FILES)) $(V_BUILD) $(wildcard $(V_XDC) $(V_PINS))
+$(VIVADO_DIR)/synth.dcp: $(VIVADO_DIR)/config $(DESIGN_DEPS) $(V_BUILD) $(wildcard $(V_XDC) $(V_PINS))
 	$(call v_run,synth)
 
 $(V_BIT): $(VIVADO_DIR)/synth.dcp

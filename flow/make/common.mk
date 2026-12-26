@@ -18,7 +18,7 @@ $(CONFIG_MK): $(PROJECT_FILE) $(YAML2MK)
 # Without project.yml only `make init` (and help/clean) are useful
 ifneq ($(wildcard $(PROJECT_FILE)),)
 include $(CONFIG_MK)
-else ifeq ($(filter init help clean,$(MAKECMDGOALS)),)
+else ifneq ($(filter-out init help clean,$(MAKECMDGOALS)),)
 $(error No project.yml. Run `make init` to create one)
 endif
 

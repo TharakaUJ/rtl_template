@@ -10,7 +10,13 @@ BUILD_DIR := $(ROOT)/build$(if $(filter 1,$(DOCKER)),/docker)
 .DEFAULT_GOAL := help
 
 # DOCKER=1 hands the targets to a container, except those that need the host
-IN_DOCKER := $(if $(filter 1,$(DOCKER)),$(if $(filter waves docker_image,$(MAKECMDGOALS)),0,1),0)
+HOST_GOALS := $(filter waves docker_image,$(MAKECMDGOALS))
+IN_DOCKER  := $(if $(filter 1,$(DOCKER)),$(if $(HOST_GOALS),0,1),0)
+ifeq ($(DOCKER),1)
+ifneq ($(and $(HOST_GOALS),$(filter-out $(HOST_GOALS),$(MAKECMDGOALS))),)
+  $(error With DOCKER=1, run '$(HOST_GOALS)' in a separate make command)
+endif
+endif
 
 ifneq ($(IN_DOCKER),1)
   include $(FLOW_DIR)/make/common.mk

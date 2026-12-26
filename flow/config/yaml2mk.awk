@@ -69,6 +69,21 @@ function emit(name, val) {
     printf "%s := %s\n", name, mkescape(val)
 }
 
+# Drop a trailing comment: '#' after whitespace, outside a quoted value.
+# A quote opens only at the start of a value, so "don't" is plain text.
+function uncomment(s,    i, c, prev, q) {
+    q = ""
+    prev = " "
+    for (i = 1; i <= length(s); i++) {
+        c = substr(s, i, 1)
+        if (q != "") { if (c == q) q = "" }
+        else if (c == "#" && prev ~ /[ \t]/) return substr(s, 1, i - 1)
+        else if ((c == "\"" || c == "'") && prev ~ /[ \t,\[]/) q = c
+        prev = c
+    }
+    return s
+}
+
 BEGIN {
     section = ""
     vars = ""
@@ -79,11 +94,7 @@ BEGIN {
     line = $0
     sub(/\r$/, "", line)
 
-    # Strip comments: whole-line, or ' #' / '\t#' outside quotes (good enough here)
-    if (line ~ /^[ \t]*#/) next
-    if (line !~ /["']/) sub(/[ \t]+#.*$/, "", line)
-    else if (match(line, /[ \t]+#[^"']*$/)) line = substr(line, 1, RSTART - 1)
-
+    line = uncomment(line)
     if (line ~ /^[ \t]*$/) next
     if (line ~ /^---[ \t]*$/) next
     if (line ~ /\t/ && line ~ /^[ \t]*\t/) fail("tabs are not allowed for indentation")

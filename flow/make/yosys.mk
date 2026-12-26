@@ -3,7 +3,7 @@
 
 YOSYS_DIR := $(BUILD_DIR)/yosys
 Y_STAT    := $(YOSYS_DIR)/stat.txt
-Y_SCRIPT  := read_verilog -sv $(addprefix $(ROOT)/,$(RTL_FILES)); \
+Y_SCRIPT  := read_verilog -sv $(addprefix -D,$(DEFINES)) $(addprefix -I$(ROOT)/,$(INCDIRS)) $(addprefix $(ROOT)/,$(RTL_FILES)); \
              synth -top $(PROJECT_TOP); \
              tee -o $(Y_STAT) stat; \
              write_verilog -noattr $(YOSYS_DIR)/netlist.v; \
@@ -29,5 +29,5 @@ $(YOSYS_DIR)/config: FORCE
 	@echo '$(PROJECT_TOP)' | cmp -s - $@ || echo '$(PROJECT_TOP)' > $@
 FORCE:
 
-$(Y_STAT): $(YOSYS_DIR)/config $(ROOT)/$(DESIGN_F) $(addprefix $(ROOT)/,$(RTL_FILES))
+$(Y_STAT): $(YOSYS_DIR)/config $(DESIGN_DEPS)
 	cd $(YOSYS_DIR) && yosys -q -l $(YOSYS_DIR)/yosys.log -p '$(Y_SCRIPT)'

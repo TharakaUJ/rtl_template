@@ -18,7 +18,7 @@ export Q_DEVICE   := $(FPGA_DEVICE)
 export Q_TOP      := $(PROJECT_TOP)
 export Q_SDC      := $(ROOT)/$(FPGA_SDC)
 export Q_PINS     := $(ROOT)/$(FPGA_PINS)
-Q_CONFIG          := $(Q_FAMILY)|$(Q_DEVICE)|$(Q_TOP)|$(Q_SDC)|$(Q_PINS)
+Q_CONFIG          := $(Q_PROJECT)|$(Q_FAMILY)|$(Q_DEVICE)|$(Q_TOP)|$(Q_SDC)|$(Q_PINS)
 
 .PHONY: synth fpga program gui reports FORCE
 .NOTPARALLEL:
@@ -26,7 +26,7 @@ Q_CONFIG          := $(Q_FAMILY)|$(Q_DEVICE)|$(Q_TOP)|$(Q_SDC)|$(Q_PINS)
 ##@ Synthesis (Quartus)
 
 synth: $(Q_STAMP)/synth ## Analysis and synthesis
-fpga: $(Q_STAMP)/asm $(Q_STAMP)/sta ## Fit, bitstream (.sof) and timing analysis
+fpga: $(Q_STAMP)/asm ## Fit, timing analysis and bitstream (.sof); fails if timing is not met
 
 program: ## Program the board with the existing .sof (CABLE=USB-Blaster)
 	$(Q_RUN) quartus_pgm -c "$(CABLE)" -m jtag -o "p;$(Q_SOF)"
@@ -50,18 +50,23 @@ $(Q_STAMP)/setup: $(Q_STAMP)/config $(ROOT)/$(DESIGN_F) $(FLOW_DIR)/quartus/setu
 	$(Q_RUN) quartus_sh -t $(FLOW_DIR)/quartus/setup.tcl
 	@touch $@
 
-$(Q_STAMP)/synth: $(Q_STAMP)/setup $(addprefix $(ROOT)/,$(RTL_FILES))
+$(Q_STAMP)/synth: $(Q_STAMP)/setup $(DESIGN_DEPS)
 	$(Q_RUN) quartus_map $(PROJECT_NAME) $(Q_FLAGS)
 	@touch $@
 
 $(Q_STAMP)/fit: $(Q_STAMP)/synth
+	@rm -f $(Q_SOF)   # never leave an old bitstream behind a failed build
 	$(Q_RUN) quartus_fit $(PROJECT_NAME) $(Q_FLAGS)
 	@touch $@
 
-$(Q_STAMP)/asm: $(Q_STAMP)/fit
-	$(Q_RUN) quartus_asm $(PROJECT_NAME) $(Q_FLAGS)
-	@touch $@
-
+# Without an SDC file Quartus assumes a 1 GHz clock, so slack is checked only with one
 $(Q_STAMP)/sta: $(Q_STAMP)/fit
 	$(Q_RUN) quartus_sta $(PROJECT_NAME)
+	@if [ -f '$(Q_SDC)' ] && grep -q '^Slack *: *-' $(Q_OUT)/$(PROJECT_NAME).sta.summary; then \
+		echo "Timing constraints are not met, no bitstream written. See $(Q_OUT)/$(PROJECT_NAME).sta.rpt"; exit 1; \
+	fi
+	@touch $@
+
+$(Q_STAMP)/asm: $(Q_STAMP)/sta
+	$(Q_RUN) quartus_asm $(PROJECT_NAME) $(Q_FLAGS)
 	@touch $@

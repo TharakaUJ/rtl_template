@@ -5,8 +5,11 @@
 missing_selected=0
 
 ver() {
-    # Print the first non-empty line of a version command, without hanging on odd tools
-    "$@" 2>&1 | awk 'NF { print substr($0, 1, 46); exit }'
+    # Print the first line that has a version number, else the first line; skip warnings
+    "$@" 2>&1 | awk '/^WARNING/ || !NF { next }
+                     line == "" { line = $0 }
+                     /[0-9]\.[0-9]/ { line = $0; exit }
+                     END { print substr(line, 1, 46) }'
 }
 
 check() {
@@ -39,6 +42,7 @@ check gtkwave    gtkwave     0 gtkwave --version
 check surfer     surfer      0 surfer --version
 
 echo "Lint"
+check verilator  verilator   0 verilator --version
 check verible    verible-verilog-lint 0 verible-verilog-lint --version
 
 echo "Synthesis"

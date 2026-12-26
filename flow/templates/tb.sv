@@ -20,7 +20,7 @@ module tb___TEST__;
         repeat (2) @(negedge clk);
         rst_n = 1;
 
-        // TODO: drive inputs, check outputs, count mismatches in errors
+        $fatal(1, "TODO: replace this line: drive inputs, count mismatches in errors");
 
         if (errors == 0) $display("TEST PASSED");
         else $fatal(1, "TEST FAILED: %0d errors", errors);

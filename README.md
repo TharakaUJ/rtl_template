@@ -145,7 +145,7 @@ below any packages it uses. Lint and synthesis read that list.
    ```
 3. Run `make run TEST=my_test`. `make sim_all` picks it up automatically.
 
-A test passes when it prints `TEST PASSED`. On an error, call `$fatal`.
+A test passes when it prints `TEST PASSED`. On an error, call `$error` or `$fatal`.
 
 **Look at waveforms.** Run the test first, then open it:
 
@@ -180,7 +180,7 @@ plain values, `[a, b]` lists and `#` comments.
 | `make waves` | open the waveform of a test |
 | `make lint` | check the design with Verilator (and Verible, if installed) |
 | `make synth` | synthesize the design |
-| `make fpga` | build the FPGA bitstream (Quartus or Vivado) |
+| `make fpga` | build the FPGA bitstream (Quartus or Vivado); fails if timing is not met |
 | `make program` | load the bitstream onto a board |
 | `make gui` | open the design in Quartus or Vivado |
 | `make reports` | copy size and timing results to `reports/` |
@@ -214,7 +214,8 @@ device. To build for a board, install Quartus (Intel) or Vivado (AMD/Xilinx), th
 3. Add your board's pins in `constraints/top_pins.tcl` (Quartus) or
    `constraints/top_pins.xdc` (Vivado). **Do this before programming a real board:**
    without the file the tool picks pins itself, which is only good for a trial build.
-4. Run `make fpga`, then `make program`.
+4. Run `make fpga`, then `make program`. If the design misses the clock speed you set,
+   `make fpga` fails and writes no bitstream: fix the design or lower the clock.
 
 If Vivado isn't on your PATH, add `VIVADO=/path/to/vivado`. For Quartus, `CABLE=` selects
 the programming cable. `make program` and `make gui` haven't been tested much yet;
@@ -249,6 +250,8 @@ They run only when you start them, from the **Actions** tab with **Run workflow*
 | `No filelists/<name>.f` | check the test name; the message lists the tests that exist |
 | `did not print TEST PASSED` | the testbench ended without `$display("TEST PASSED")` |
 | `No ... waves.fst. Run 'make run ...'` | run the test before `make waves` |
+| `TODO: replace this line` | the starter testbench has no checks yet; write them there |
+| `Timing constraints are not met` | the design is too slow for the clock in `constraints/`; the message names the report |
 | Unknown module when simulating | add its file to `filelists/<name>.f` |
 | Unknown module in lint or synthesis | add its file to `filelists/design.f` |
 | `zlib.h` not found with Verilator | install `zlib1g-dev`, or set `waves: vcd` in `project.yml` |

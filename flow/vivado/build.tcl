@@ -54,6 +54,7 @@ switch -- $stage {
         report_utilization -file utilization_synth.rpt
     }
     impl {
+        file delete -force $bit   ;# never leave an old bitstream behind a failed build
         open_checkpoint synth.dcp
         opt_design
         place_design
@@ -61,6 +62,9 @@ switch -- $stage {
         write_checkpoint -force route.dcp
         report_utilization    -file utilization.rpt
         report_timing_summary -file timing.rpt
+        if {[string match "*Timing constraints are not met*" [report_timing_summary -return_string]]} {
+            error "Timing constraints are not met, no bitstream written. See [file normalize timing.rpt]"
+        }
         if {![file exists $pins]} {
             # Lets the example build without a board: pins are left to the tool
             puts "Warning: no pin constraints; unconstrained I/O allowed for this bitstream"

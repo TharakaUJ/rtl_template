@@ -9,7 +9,6 @@
 project:
   name: example
   top: counter           # top-level design module (synthesis)
-  language: sv           # sv | v
 
 sim:
   tool: iverilog         # iverilog | verilator

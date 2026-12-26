@@ -65,7 +65,6 @@ while :; do
 done
 # A new top module gets its own test by default
 [ "$top" = "${PROJECT_TOP:-}" ] || SIM_TEST=$top
-ask language  "HDL"                 "${PROJECT_LANGUAGE:-sv}" sv v
 ask sim_tool  "Simulator"           "${SIM_TOOL:-iverilog}"   iverilog verilator
 while :; do
     ask sim_test "Default test" "${SIM_TEST:-$top}"
@@ -82,7 +81,8 @@ sdc=${FPGA_SDC:-constraints/top.sdc}
 pins=${FPGA_PINS:-constraints/top_pins.tcl}
 case $synth in
     quartus)
-        case $device in xc*) family="Cyclone IV E"; device="EP4CE115F29C7" ;; esac
+        case $device in xc*) family="Cyclone IV E"; device="EP4CE115F29C7"
+                             sdc="constraints/top.sdc"; pins="constraints/top_pins.tcl" ;; esac
         ask family "FPGA family"         "$family"
         ask device "FPGA device"         "$device"
         ask sdc    "Timing constraints"  "$sdc"
@@ -121,7 +121,6 @@ kv() {
     echo "project:"
     kv name     "$name"
     kv top      "$top"      "top-level design module (synthesis)"
-    kv language "$language" "sv | v"
     echo
     echo "sim:"
     kv tool     "$sim_tool" "iverilog | verilator"
@@ -173,8 +172,12 @@ if [ ! -e "$root/$rtl" ] && [ ! -e "$root/$tb" ] && [ ! -e "$root/$fl" ]; then
             sed "s/__TOP__/$top/g" "$(dirname "$0")/../templates/module.sv" > "$root/$rtl"
             sed "s/__TOP__/$top/g; s/__TEST__/$sim_test/g" "$(dirname "$0")/../templates/tb.sv" > "$root/$tb"
             printf '%s\n%s\n' "$rtl" "$tb" > "$root/$fl"
-            grep -qx "$rtl" "$root/filelists/design.f" 2>/dev/null || echo "$rtl" >> "$root/filelists/design.f"
-            echo "Created $rtl, $tb, $fl and added $rtl to filelists/design.f. Try: make run"
+            design=$root/filelists/design.f
+            # End an unterminated last line first, or the new path would be joined to it
+            if [ -s "$design" ] && [ -n "$(tail -c 1 "$design")" ]; then echo >> "$design"; fi
+            grep -qx "$rtl" "$design" 2>/dev/null || echo "$rtl" >> "$design"
+            echo "Created $rtl, $tb, $fl and added $rtl to filelists/design.f."
+            echo "Write the design, replace the TODO in $tb with checks, then: make run"
             ;;
     esac
 fi
